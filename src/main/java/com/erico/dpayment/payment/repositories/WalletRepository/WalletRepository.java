@@ -16,7 +16,7 @@ public interface WalletRepository {
 
     Optional<Wallet> findByIdForUpdate(UUID id);
 
-    int addWallet(Wallet wallet);
+    Wallet addWallet(Wallet wallet);
 
     int updateBalance(UUID id, Long balance);
 

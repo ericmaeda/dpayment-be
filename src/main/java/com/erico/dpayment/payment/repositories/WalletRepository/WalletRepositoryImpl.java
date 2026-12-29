@@ -65,15 +65,17 @@ public class WalletRepositoryImpl implements WalletRepository {
     }
 
     @Override
-    public int addWallet(Wallet wallet) {
+    public Wallet addWallet(Wallet wallet) {
         String sql =
                 """
                     INSERT INTO dpayment.wallets (id, owner, balance)
                     VALUES (COALESCE(?::uuid, gen_random_uuid()), ?, ?)
+                    RETURNING *
                 """;
 
-        return jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                walletMapper,
                 wallet.getId(),
                 wallet.getOwner(),
                 wallet.getBalance() != null ? wallet.getBalance() : 0L
