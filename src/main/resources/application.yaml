@@ -1,3 +1,14 @@
 spring:
   application:
     name: payment-service
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/dpayment_db
+    username: postgres
+    password: ${DB_PASSWORD}
+
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+    schemas: dpayment
+    default-schema: dpayment

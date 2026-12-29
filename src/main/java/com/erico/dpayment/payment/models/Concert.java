@@ -18,8 +18,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Concert {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private String concertName;

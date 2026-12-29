@@ -17,8 +17,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Ticket {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private UUID orderId;

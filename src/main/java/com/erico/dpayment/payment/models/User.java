@@ -18,15 +18,12 @@ import java.util.UUID;
 @AllArgsConstructor
 public class User {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private String username;
 
     private String hashedPassword;
 
-    @Email
     private String email;
 
     private String phoneNumber;

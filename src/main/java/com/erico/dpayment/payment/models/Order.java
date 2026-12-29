@@ -18,8 +18,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Order {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private UUID ordererId;

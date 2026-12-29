@@ -17,8 +17,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class PaymentAttempt {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private UUID walletId;

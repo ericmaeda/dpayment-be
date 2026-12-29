@@ -16,8 +16,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Debit {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private UUID paymentId;

@@ -17,8 +17,6 @@ import java.util.UUID;
 @AllArgsConstructor
 public class Wallet {
 
-    @Id
-    @NotNull
     private UUID id;
 
     private UUID owner;
