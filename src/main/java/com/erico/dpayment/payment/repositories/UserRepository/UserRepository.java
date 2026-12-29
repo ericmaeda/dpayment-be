@@ -16,6 +16,10 @@ public interface UserRepository {
 
     Optional<User> findByEmail(String email);
 
+    boolean existsByUsernameIgnoreCase(String username);
+
+    boolean existsByEmailIgnoreCase(String email);
+
     User addNewUser(User user);
 
     User updateUser(User user);

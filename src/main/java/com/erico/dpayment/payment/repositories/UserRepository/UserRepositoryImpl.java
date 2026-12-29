@@ -44,7 +44,8 @@ public class UserRepositoryImpl implements UserRepository {
     public Optional<User> findByUsername(String username) {
         String sql =
                 """
-                    SELECT * FROM dpayment.users WHERE username = ?
+                    SELECT * FROM dpayment.users
+                    WHERE lower(username) = lower(?)
                 """;
 
         return jdbcTemplate.query(sql, userMapper, username)
@@ -63,6 +64,34 @@ public class UserRepositoryImpl implements UserRepository {
         return jdbcTemplate.query(sql, userMapper, email)
                 .stream()
                 .findFirst();
+    }
+
+    @Override
+    public boolean existsByUsernameIgnoreCase(String username) {
+        String sql =
+                """
+                    SELECT EXISTS (
+                        SELECT 1 FROM dpayment.users
+                        WHERE lower(username) = lower(?)
+                    )
+                """;
+
+        Boolean exists = jdbcTemplate.queryForObject(sql, Boolean.class, username);
+        return Boolean.TRUE.equals(exists);
+    }
+
+    @Override
+    public boolean existsByEmailIgnoreCase(String email) {
+        String sql =
+                """
+                    SELECT EXISTS (
+                        SELECT 1 FROM dpayment.users
+                        WHERE lower(email) = lower(?)
+                    )
+                """;
+
+        Boolean exists = jdbcTemplate.queryForObject(sql, Boolean.class, email);
+        return Boolean.TRUE.equals(exists);
     }
 
     @Override
