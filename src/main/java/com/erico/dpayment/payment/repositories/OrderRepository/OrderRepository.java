@@ -17,7 +17,7 @@ public interface OrderRepository {
 
     Order findByOrderIdForUpdate(UUID id);
 
-    void createOrder(Order order);
+    Order createOrder(Order order);
 
     void updateOrder(Order order);
 

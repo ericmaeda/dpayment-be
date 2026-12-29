@@ -78,17 +78,19 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public void createOrder(Order order) {
+    public Order createOrder(Order order) {
         String sql =
                 """
                     INSERT INTO dpayment.orders
                         (id, orderer_id, concert_id, quantity, unit_price, total_amount, status)
                     VALUES
                         (COALESCE(?::uuid, gen_random_uuid()), ?, ?, ?, ?, ?, COALESCE(?, 'PENDING'))
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                orderMapper,
                 order.getId(),
                 order.getOrdererId(),
                 order.getConcertId(),
