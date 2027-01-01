@@ -66,6 +66,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage(), request);
     }
 
+    @ExceptionHandler(PaymentAttemptNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handlePaymentAttemptNotFound(
+            PaymentAttemptNotFoundException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(IdempotencyConflictException.class)
+    public ResponseEntity<ErrorResponse> handleIdempotencyConflict(
+            IdempotencyConflictException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
     @ExceptionHandler(InsufficientQuotaException.class)
     public ResponseEntity<ErrorResponse> handleInsufficientQuota(
             InsufficientQuotaException e,
