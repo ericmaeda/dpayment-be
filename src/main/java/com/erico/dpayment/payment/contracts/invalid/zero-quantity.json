@@ -1,0 +1,13 @@
+{
+  "eventId": "5e0f7a8e-7c2b-4f6e-9a4d-0e8f2b1c9d11",
+  "eventType": "PaymentSucceeded",
+  "eventVersion": 1,
+  "occurredAt": "2027-01-01T10:15:30Z",
+  "paymentId": "e2c1a9b0-1111-4f7e-8f00-123456789abc",
+  "orderId": "b9d2f3a1-2222-4f7e-8f00-123456789abc",
+  "concertId": "c7a3d4e2-3333-4f7e-8f00-123456789abc",
+  "walletId": "d1b4e5f3-4444-4f7e-8f00-123456789abc",
+  "quantity": 0,
+  "amount": 80000,
+  "currency": "IDR"
+}
