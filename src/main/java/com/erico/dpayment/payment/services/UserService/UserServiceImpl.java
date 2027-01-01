@@ -9,6 +9,7 @@ import com.erico.dpayment.payment.repositories.UserRepository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +23,7 @@ import java.util.UUID;
 public class UserServiceImpl implements UserService {
 
     private final UserRepository userRepository;
+    private final PasswordEncoder passwordEncoder;
 
     @Override
     @Transactional(readOnly = true)
@@ -65,8 +67,27 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public User addNewUser(User user) {
-        validateUserFields(user);
+        validateUserFields(user, true);
+        return saveNewUser(user);
+    }
 
+    @Override
+    @Transactional
+    public User addNewUser(User user, String rawPassword) {
+        if (rawPassword == null || rawPassword.isBlank()) {
+            throw new IllegalArgumentException("Password wajib diisi");
+        }
+        if (rawPassword.length() > 100) {
+            throw new IllegalArgumentException("Password maksimal 100 karakter");
+        }
+        if (user == null) {
+            throw new IllegalArgumentException("User wajib diisi");
+        }
+        user.setHashedPassword(passwordEncoder.encode(rawPassword));
+        return addNewUser(user);
+    }
+
+    private User saveNewUser(User user) {
         String username = normalizeUsername(user.getUsername());
         String email = normalizeEmail(user.getEmail());
 
@@ -97,12 +118,15 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Id user wajib diisi");
         }
         User existing = getById(user.getId());
-        validateUserFields(user);
+        validateUserFields(user, false);
 
         user.setUsername(normalizeUsername(user.getUsername()));
         user.setEmail(normalizeEmail(user.getEmail()));
         if (user.getStatus() == null) {
             user.setStatus(existing.getStatus());
+        }
+        if (user.getHashedPassword() == null || user.getHashedPassword().isBlank()) {
+            user.setHashedPassword(existing.getHashedPassword());
         }
 
         try {
@@ -186,7 +210,7 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private void validateUserFields(User user) {
+    private void validateUserFields(User user, boolean requirePassword) {
         if (user == null) {
             throw new IllegalArgumentException("User wajib diisi");
         }
@@ -205,7 +229,8 @@ public class UserServiceImpl implements UserService {
         if (!user.getEmail().trim().contains("@")) {
             throw new IllegalArgumentException("Format email tidak valid");
         }
-        if (user.getHashedPassword() == null || user.getHashedPassword().isBlank()) {
+        if (requirePassword
+                && (user.getHashedPassword() == null || user.getHashedPassword().isBlank())) {
             throw new IllegalArgumentException("Hashed password wajib diisi");
         }
         if (user.getPhoneNumber() != null && user.getPhoneNumber().length() > 30) {

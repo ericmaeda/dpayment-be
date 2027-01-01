@@ -21,6 +21,8 @@ public interface UserService {
 
     User addNewUser(User user);
 
+    User addNewUser(User user, String rawPassword);
+
     User updateUser(User user);
 
     User updateStatus(UUID id, UserStatus status);
