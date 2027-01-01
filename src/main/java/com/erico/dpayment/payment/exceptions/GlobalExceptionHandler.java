@@ -50,6 +50,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
     }
 
+    @ExceptionHandler(TicketNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleTicketNotFound(
+            TicketNotFoundException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateTicketException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateTicket(
+            DuplicateTicketException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
     @ExceptionHandler(InsufficientQuotaException.class)
     public ResponseEntity<ErrorResponse> handleInsufficientQuota(
             InsufficientQuotaException e,
