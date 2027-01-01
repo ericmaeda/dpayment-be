@@ -78,7 +78,7 @@ public class DebitRepositoryImpl implements DebitRepository {
     }
 
     @Override
-    public void updateDebit(Debit debit) {
+    public Debit updateDebit(Debit debit) {
         String sql =
                 """
                     UPDATE dpayment.debits d
@@ -92,10 +92,12 @@ public class DebitRepositoryImpl implements DebitRepository {
                         balance_before = ?,
                         balance_after = ?
                     WHERE d.id = ?
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                debitMapper,
                 debit.getPaymentId(),
                 debit.getPaymentId(),
                 debit.getAmount(),

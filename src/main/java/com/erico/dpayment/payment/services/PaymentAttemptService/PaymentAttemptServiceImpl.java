@@ -95,7 +95,7 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
         validateAttempt(paymentAttempt);
         paymentAttempt.setIdempotencyKey(paymentAttempt.getIdempotencyKey().trim());
 
-        Order order = validateOrderAndWallet(paymentAttempt);
+        validateOrderAndWallet(paymentAttempt);
 
         Optional<PaymentAttempt> existing = paymentAttemptRepository
                 .findByWalletIdAndIdempotencyKey(
@@ -109,7 +109,7 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
         if (paymentAttempt.getPaymentStatus() == null) {
             paymentAttempt.setPaymentStatus(PaymentStatus.PENDING);
         }
-        ensureSingleSuccessRule(paymentAttempt, order);
+        ensureSingleSuccessRule(paymentAttempt);
 
         try {
             return paymentAttemptRepository.createPaymentAttempt(paymentAttempt);
@@ -125,7 +125,7 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
             }
             if (paymentAttempt.getPaymentStatus() == PaymentStatus.SUCCESS) {
                 throw new IllegalStateException(
-                        "Order " + paymentAttempt.getOrders() + " sudah memiliki pembayaran sukses",
+                        "Order " + paymentAttempt.getOrderId() + " sudah memiliki pembayaran sukses",
                         e
                 );
             }
@@ -148,17 +148,22 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
         if (paymentAttempt.getPaymentStatus() == null) {
             paymentAttempt.setPaymentStatus(existing.getPaymentStatus());
         }
-        ensureSingleSuccessRule(paymentAttempt, null);
+        ensureSingleSuccessRule(paymentAttempt);
 
         try {
-            paymentAttemptRepository.updatePaymentAttempt(paymentAttempt);
+            return paymentAttemptRepository.updatePaymentAttempt(paymentAttempt);
         } catch (DuplicateKeyException e) {
+            if (paymentAttempt.getPaymentStatus() == PaymentStatus.SUCCESS) {
+                throw new IllegalStateException(
+                        "Order " + paymentAttempt.getOrderId() + " sudah memiliki pembayaran sukses",
+                        e
+                );
+            }
             throw new IdempotencyConflictException(
                     "Idempotency key sudah digunakan untuk permintaan lain",
                     e
             );
         }
-        return getById(paymentAttempt.getId());
     }
 
     @Override
@@ -176,19 +181,18 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
             );
         }
 
-        ensureSingleSuccessRule(attempt, null);
+        ensureSingleSuccessRule(attempt);
         attempt.setPaymentStatus(PaymentStatus.SUCCESS);
         attempt.setFailureReason(null);
 
         try {
-            paymentAttemptRepository.updatePaymentAttempt(attempt);
+            return paymentAttemptRepository.updatePaymentAttempt(attempt);
         } catch (DuplicateKeyException e) {
             throw new IllegalStateException(
-                    "Order " + attempt.getOrders() + " sudah memiliki pembayaran sukses",
+                    "Order " + attempt.getOrderId() + " sudah memiliki pembayaran sukses",
                     e
             );
         }
-        return getById(id);
     }
 
     @Override
@@ -206,8 +210,7 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
 
         attempt.setPaymentStatus(PaymentStatus.FAILED);
         attempt.setFailureReason(failureReason);
-        paymentAttemptRepository.updatePaymentAttempt(attempt);
-        return getById(id);
+        return paymentAttemptRepository.updatePaymentAttempt(attempt);
     }
 
     @Override
@@ -230,7 +233,7 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
             PaymentAttempt existing,
             PaymentAttempt request
     ) {
-        boolean sameOrder = existing.getOrders().equals(request.getOrders());
+        boolean sameOrder = existing.getOrderId().equals(request.getOrderId());
         boolean sameAmount = existing.getAmount().equals(request.getAmount());
         if (!sameOrder || !sameAmount) {
             throw new IdempotencyConflictException(
@@ -240,11 +243,11 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
         return existing;
     }
 
-    private Order validateOrderAndWallet(PaymentAttempt paymentAttempt) {
-        Order order = orderRepository.findByOrderId(paymentAttempt.getOrders());
+    private void validateOrderAndWallet(PaymentAttempt paymentAttempt) {
+        Order order = orderRepository.findByOrderId(paymentAttempt.getOrderId());
         if (order == null) {
             throw new OrderNotFoundException(
-                    "Order dengan id " + paymentAttempt.getOrders() + " tidak ditemukan"
+                    "Order dengan id " + paymentAttempt.getOrderId() + " tidak ditemukan"
             );
         }
 
@@ -263,19 +266,18 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
                     "Nominal pembayaran harus sama dengan total order: " + order.getTotalAmount()
             );
         }
-        return order;
     }
 
-    private void ensureSingleSuccessRule(PaymentAttempt paymentAttempt, Order ignoredOrder) {
+    private void ensureSingleSuccessRule(PaymentAttempt paymentAttempt) {
         if (paymentAttempt.getPaymentStatus() != PaymentStatus.SUCCESS) {
             return;
         }
         Optional<PaymentAttempt> successful = paymentAttemptRepository
-                .findSuccessfulByOrderId(paymentAttempt.getOrders());
+                .findSuccessfulByOrderId(paymentAttempt.getOrderId());
         if (successful.isPresent()
                 && !successful.get().getId().equals(paymentAttempt.getId())) {
             throw new IllegalStateException(
-                    "Order " + paymentAttempt.getOrders() + " sudah memiliki pembayaran sukses"
+                    "Order " + paymentAttempt.getOrderId() + " sudah memiliki pembayaran sukses"
             );
         }
     }
@@ -287,7 +289,7 @@ public class PaymentAttemptServiceImpl implements PaymentAttemptService {
         if (paymentAttempt.getWalletId() == null) {
             throw new IllegalArgumentException("Id wallet wajib diisi");
         }
-        if (paymentAttempt.getOrders() == null) {
+        if (paymentAttempt.getOrderId() == null) {
             throw new IllegalArgumentException("Id order wajib diisi");
         }
         if (paymentAttempt.getAmount() == null || paymentAttempt.getAmount() <= 0) {

@@ -96,7 +96,7 @@ public class DebitServiceImpl implements DebitService {
         validatePaymentAttempt(debit);
 
         try {
-            debitRepository.updateDebit(debit);
+            return debitRepository.updateDebit(debit);
         } catch (DuplicateKeyException e) {
             throw new DuplicateDebitException(
                     "Payment attempt " + debit.getPaymentId()
@@ -104,7 +104,6 @@ public class DebitServiceImpl implements DebitService {
                     e
             );
         }
-        return getById(debit.getId());
     }
 
     @Override

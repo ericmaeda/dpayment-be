@@ -15,7 +15,7 @@ public interface DebitRepository {
 
     Debit createDebit(Debit debit);
 
-    void updateDebit(Debit debit);
+    Debit updateDebit(Debit debit);
 
     void deleteDebit(UUID id);
 

@@ -19,7 +19,7 @@ public interface OrderRepository {
 
     Order createOrder(Order order);
 
-    void updateOrder(Order order);
+    Order updateOrder(Order order);
 
     void deleteOrder(UUID id);
 

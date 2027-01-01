@@ -102,7 +102,7 @@ public class OrderRepositoryImpl implements OrderRepository {
     }
 
     @Override
-    public void updateOrder(Order order) {
+    public Order updateOrder(Order order) {
         String sql =
                 """
                     UPDATE dpayment.orders
@@ -114,10 +114,12 @@ public class OrderRepositoryImpl implements OrderRepository {
                         status = COALESCE(?, status),
                         updated_at = CURRENT_TIMESTAMP
                     WHERE id = ?
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                orderMapper,
                 order.getOrdererId(),
                 order.getConcertId(),
                 order.getQuantity(),

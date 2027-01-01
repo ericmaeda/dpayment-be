@@ -21,7 +21,7 @@ public class PaymentAttempt {
 
     private UUID walletId;
 
-    private UUID orders;
+    private UUID orderId;
 
     private Long amount;
 

@@ -20,8 +20,6 @@ public interface OrderService {
 
     Order getByIdForUpdate(UUID id);
 
-    Order createOrder(Order order);
-
     Order createOrder(UUID ordererId, UUID concertId, int quantity);
 
     Order updateQuantity(UUID id, int quantity);

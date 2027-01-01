@@ -66,28 +66,14 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
-    public User addNewUser(User user) {
-        validateUserFields(user, true);
-        return saveNewUser(user);
-    }
-
-    @Override
-    @Transactional
     public User addNewUser(User user, String rawPassword) {
-        if (rawPassword == null || rawPassword.isBlank()) {
-            throw new IllegalArgumentException("Password wajib diisi");
-        }
-        if (rawPassword.length() > 100) {
-            throw new IllegalArgumentException("Password maksimal 100 karakter");
-        }
-        if (user == null) {
-            throw new IllegalArgumentException("User wajib diisi");
-        }
+        validateUserFields(user);
+        validateRawPassword(rawPassword);
         user.setHashedPassword(passwordEncoder.encode(rawPassword));
-        return addNewUser(user);
+        return persistNewUser(user);
     }
 
-    private User saveNewUser(User user) {
+    private User persistNewUser(User user) {
         String username = normalizeUsername(user.getUsername());
         String email = normalizeEmail(user.getEmail());
 
@@ -118,7 +104,7 @@ public class UserServiceImpl implements UserService {
             throw new IllegalArgumentException("Id user wajib diisi");
         }
         User existing = getById(user.getId());
-        validateUserFields(user, false);
+        validateUserFields(user);
 
         user.setUsername(normalizeUsername(user.getUsername()));
         user.setEmail(normalizeEmail(user.getEmail()));
@@ -210,7 +196,16 @@ public class UserServiceImpl implements UserService {
         }
     }
 
-    private void validateUserFields(User user, boolean requirePassword) {
+    private void validateRawPassword(String rawPassword) {
+        if (rawPassword == null || rawPassword.isBlank()) {
+            throw new IllegalArgumentException("Password wajib diisi");
+        }
+        if (rawPassword.length() > 100) {
+            throw new IllegalArgumentException("Password maksimal 100 karakter");
+        }
+    }
+
+    private void validateUserFields(User user) {
         if (user == null) {
             throw new IllegalArgumentException("User wajib diisi");
         }
@@ -228,10 +223,6 @@ public class UserServiceImpl implements UserService {
         }
         if (!user.getEmail().trim().contains("@")) {
             throw new IllegalArgumentException("Format email tidak valid");
-        }
-        if (requirePassword
-                && (user.getHashedPassword() == null || user.getHashedPassword().isBlank())) {
-            throw new IllegalArgumentException("Hashed password wajib diisi");
         }
         if (user.getPhoneNumber() != null && user.getPhoneNumber().length() > 30) {
             throw new IllegalArgumentException("Nomor telepon maksimal 30 karakter");

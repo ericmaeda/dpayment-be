@@ -110,7 +110,7 @@ public class PaymentAttemptRepositoryImpl implements PaymentAttemptRepository {
                 paymentAttemptMapper,
                 paymentAttempt.getId(),
                 paymentAttempt.getWalletId(),
-                paymentAttempt.getOrders(),
+                paymentAttempt.getOrderId(),
                 paymentAttempt.getAmount(),
                 paymentAttempt.getIdempotencyKey(),
                 paymentAttempt.getPaymentStatus() != null ? paymentAttempt.getPaymentStatus().name() : null,
@@ -119,7 +119,7 @@ public class PaymentAttemptRepositoryImpl implements PaymentAttemptRepository {
     }
 
     @Override
-    public void updatePaymentAttempt(PaymentAttempt paymentAttempt) {
+    public PaymentAttempt updatePaymentAttempt(PaymentAttempt paymentAttempt) {
         String sql =
                 """
                     UPDATE dpayment.payment_attempts
@@ -131,12 +131,14 @@ public class PaymentAttemptRepositoryImpl implements PaymentAttemptRepository {
                         failure_reason = ?,
                         updated_at = CURRENT_TIMESTAMP
                     WHERE id = ?
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                paymentAttemptMapper,
                 paymentAttempt.getWalletId(),
-                paymentAttempt.getOrders(),
+                paymentAttempt.getOrderId(),
                 paymentAttempt.getAmount(),
                 paymentAttempt.getIdempotencyKey(),
                 paymentAttempt.getPaymentStatus() != null ? paymentAttempt.getPaymentStatus().name() : null,

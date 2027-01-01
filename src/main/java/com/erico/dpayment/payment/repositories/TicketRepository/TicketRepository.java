@@ -25,7 +25,7 @@ public interface TicketRepository {
      */
     boolean addTicketIfAbsent(Ticket ticket);
 
-    void updateTicket(Ticket ticket);
+    Ticket updateTicket(Ticket ticket);
 
     void deleteTicket(UUID id);
 

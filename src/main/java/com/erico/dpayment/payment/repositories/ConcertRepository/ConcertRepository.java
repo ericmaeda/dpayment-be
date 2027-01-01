@@ -15,7 +15,7 @@ public interface ConcertRepository {
 
     Concert addConcert(Concert concert);
 
-    void updateConcert(Concert concert);
+    Concert updateConcert(Concert concert);
 
     void deleteConcert(UUID id);
 

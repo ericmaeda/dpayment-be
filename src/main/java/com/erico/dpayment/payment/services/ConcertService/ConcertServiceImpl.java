@@ -45,7 +45,7 @@ public class ConcertServiceImpl implements ConcertService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public Concert getByIdForUpdate(UUID id) {
         requireId(id);
         Concert concert = concertRepository.findByIdForUpdate(id);
@@ -88,8 +88,7 @@ public class ConcertServiceImpl implements ConcertService {
         }
         validateQuota(concert.getTotalQuota(), concert.getAvailableQuota());
 
-        concertRepository.updateConcert(concert);
-        return getById(concert.getId());
+        return concertRepository.updateConcert(concert);
     }
 
     @Override
@@ -102,8 +101,7 @@ public class ConcertServiceImpl implements ConcertService {
 
         Concert concert = getById(id);
         concert.setStatus(status);
-        concertRepository.updateConcert(concert);
-        return getById(id);
+        return concertRepository.updateConcert(concert);
     }
 
     @Override

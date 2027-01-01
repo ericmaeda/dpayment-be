@@ -113,7 +113,7 @@ public class TicketRepositoryImpl implements TicketRepository {
     }
 
     @Override
-    public void updateTicket(Ticket ticket) {
+    public Ticket updateTicket(Ticket ticket) {
         String sql =
                 """
                     UPDATE dpayment.tickets
@@ -124,10 +124,12 @@ public class TicketRepositoryImpl implements TicketRepository {
                         issued_at = ?,
                         used_at = ?
                     WHERE id = ?
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                ticketMapper,
                 ticket.getOrderId(),
                 ticket.getTicketNumber(),
                 ticket.getTicketCode(),

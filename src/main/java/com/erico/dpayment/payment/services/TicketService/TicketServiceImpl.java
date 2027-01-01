@@ -141,7 +141,7 @@ public class TicketServiceImpl implements TicketService {
         }
 
         try {
-            ticketRepository.updateTicket(ticket);
+            return ticketRepository.updateTicket(ticket);
         } catch (DuplicateKeyException e) {
             throw new DuplicateTicketException(
                     "Tiket untuk order " + order.getId()
@@ -151,7 +151,6 @@ public class TicketServiceImpl implements TicketService {
                     e
             );
         }
-        return getById(ticket.getId());
     }
 
     @Override
@@ -169,8 +168,7 @@ public class TicketServiceImpl implements TicketService {
 
         ticket.setStatus(TicketStatus.USED);
         ticket.setUsedAt(OffsetDateTime.now());
-        ticketRepository.updateTicket(ticket);
-        return getById(id);
+        return ticketRepository.updateTicket(ticket);
     }
 
     @Override
@@ -186,8 +184,7 @@ public class TicketServiceImpl implements TicketService {
 
         ticket.setStatus(TicketStatus.CANCELLED);
         ticket.setUsedAt(null);
-        ticketRepository.updateTicket(ticket);
-        return getById(id);
+        return ticketRepository.updateTicket(ticket);
     }
 
     @Override

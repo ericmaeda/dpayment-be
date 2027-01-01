@@ -18,7 +18,7 @@ public interface WalletRepository {
 
     Wallet addWallet(Wallet wallet);
 
-    int updateBalance(UUID id, Long balance);
+    Wallet updateBalance(UUID id, Long balance);
 
     /**
      * Mengurangi saldo secara atomik hanya jika saldo mencukupi.

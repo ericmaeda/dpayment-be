@@ -83,15 +83,16 @@ public class WalletRepositoryImpl implements WalletRepository {
     }
 
     @Override
-    public int updateBalance(UUID id, Long balance) {
+    public Wallet updateBalance(UUID id, Long balance) {
         String sql =
                 """
                     UPDATE dpayment.wallets
                     SET balance = ?, updated_at = CURRENT_TIMESTAMP
                     WHERE id = ?
+                    RETURNING *
                 """;
 
-        return jdbcTemplate.update(sql, balance, id);
+        return jdbcTemplate.queryForObject(sql, walletMapper, balance, id);
     }
 
     @Override

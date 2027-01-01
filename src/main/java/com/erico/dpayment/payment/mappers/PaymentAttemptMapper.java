@@ -16,7 +16,7 @@ public class PaymentAttemptMapper implements RowMapper<PaymentAttempt> {
         return PaymentAttempt.builder()
                 .id(rs.getObject("id", UUID.class))
                 .walletId(rs.getObject("wallet_id", UUID.class))
-                .orders(rs.getObject("order_id", UUID.class))
+                .orderId(rs.getObject("order_id", UUID.class))
                 .amount(rs.getLong("amount"))
                 .idempotencyKey(rs.getString("idempotency_key"))
                 .paymentStatus(PaymentStatus.valueOf(rs.getString("status")))

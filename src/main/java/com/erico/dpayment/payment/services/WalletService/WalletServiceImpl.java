@@ -103,11 +103,7 @@ public class WalletServiceImpl implements WalletService {
         }
 
         getById(id);
-        int updated = walletRepository.updateBalance(id, balance);
-        if (updated == 0) {
-            throw new WalletNotFoundException("Wallet dengan id " + id + " tidak ditemukan");
-        }
-        return getById(id);
+        return walletRepository.updateBalance(id, balance);
     }
 
     @Override

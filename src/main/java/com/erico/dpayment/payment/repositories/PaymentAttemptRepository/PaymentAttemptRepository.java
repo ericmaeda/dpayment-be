@@ -22,7 +22,7 @@ public interface PaymentAttemptRepository {
 
     PaymentAttempt createPaymentAttempt(PaymentAttempt paymentAttempt);
 
-    void updatePaymentAttempt(PaymentAttempt paymentAttempt);
+    PaymentAttempt updatePaymentAttempt(PaymentAttempt paymentAttempt);
 
     void deletePaymentAttempt(UUID id);
 

@@ -19,8 +19,6 @@ public interface UserService {
 
     User getById(UUID id);
 
-    User addNewUser(User user);
-
     User addNewUser(User user, String rawPassword);
 
     User updateUser(User user);

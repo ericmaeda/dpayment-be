@@ -68,7 +68,7 @@ public class OrderServiceImpl implements OrderService {
     }
 
     @Override
-    @Transactional(readOnly = true)
+    @Transactional
     public Order getByIdForUpdate(UUID id) {
         requireId(id, "Id order");
         Order order = orderRepository.findByOrderIdForUpdate(id);
@@ -76,15 +76,6 @@ public class OrderServiceImpl implements OrderService {
             throw new OrderNotFoundException("Order dengan id " + id + " tidak ditemukan");
         }
         return order;
-    }
-
-    @Override
-    @Transactional
-    public Order createOrder(Order order) {
-        if (order == null) {
-            throw new IllegalArgumentException("Order wajib diisi");
-        }
-        return createOrder(order.getOrdererId(), order.getConcertId(), order.getQuantity());
     }
 
     @Override
@@ -136,8 +127,7 @@ public class OrderServiceImpl implements OrderService {
         // Harga satuan lama dipertahankan; total dihitung ulang.
         order.setQuantity(quantity);
         order.setTotalAmount(order.getUnitPrice() * quantity);
-        orderRepository.updateOrder(order);
-        return getById(id);
+        return orderRepository.updateOrder(order);
     }
 
     @Override
@@ -154,8 +144,7 @@ public class OrderServiceImpl implements OrderService {
         }
 
         order.setStatus(OrderStatus.CANCELLED);
-        orderRepository.updateOrder(order);
-        return getById(id);
+        return orderRepository.updateOrder(order);
     }
 
     @Override

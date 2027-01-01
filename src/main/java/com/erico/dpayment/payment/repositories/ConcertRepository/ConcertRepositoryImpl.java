@@ -85,7 +85,7 @@ public class ConcertRepositoryImpl implements ConcertRepository {
     }
 
     @Override
-    public void updateConcert(Concert concert) {
+    public Concert updateConcert(Concert concert) {
         String sql =
                 """
                     UPDATE dpayment.concerts
@@ -99,10 +99,12 @@ public class ConcertRepositoryImpl implements ConcertRepository {
                         status = COALESCE(?, status),
                         updated_at = CURRENT_TIMESTAMP
                     WHERE id = ?
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                concertMapper,
                 concert.getConcertName(),
                 concert.getConcertDescription(),
                 concert.getConcertVenue(),
