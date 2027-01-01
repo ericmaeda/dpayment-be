@@ -50,6 +50,30 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage(), request);
     }
 
+    @ExceptionHandler(WalletNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleWalletNotFound(
+            WalletNotFoundException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateWalletException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateWallet(
+            DuplicateWalletException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(InsufficientBalanceException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientBalance(
+            InsufficientBalanceException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
     @ExceptionHandler(InactiveUserException.class)
     public ResponseEntity<ErrorResponse> handleInactiveUser(
             InactiveUserException e,
