@@ -34,6 +34,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage(), request);
     }
 
+    @ExceptionHandler(ConcertNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleConcertNotFound(
+            ConcertNotFoundException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(InsufficientQuotaException.class)
+    public ResponseEntity<ErrorResponse> handleInsufficientQuota(
+            InsufficientQuotaException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
     @ExceptionHandler(InactiveUserException.class)
     public ResponseEntity<ErrorResponse> handleInactiveUser(
             InactiveUserException e,
