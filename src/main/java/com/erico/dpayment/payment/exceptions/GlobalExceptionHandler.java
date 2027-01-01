@@ -82,6 +82,22 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.CONFLICT, e.getMessage(), request);
     }
 
+    @ExceptionHandler(DebitNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleDebitNotFound(
+            DebitNotFoundException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
+    @ExceptionHandler(DuplicateDebitException.class)
+    public ResponseEntity<ErrorResponse> handleDuplicateDebit(
+            DuplicateDebitException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.CONFLICT, e.getMessage(), request);
+    }
+
     @ExceptionHandler(InsufficientQuotaException.class)
     public ResponseEntity<ErrorResponse> handleInsufficientQuota(
             InsufficientQuotaException e,
