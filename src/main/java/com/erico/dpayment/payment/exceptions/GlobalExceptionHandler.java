@@ -42,6 +42,14 @@ public class GlobalExceptionHandler {
         return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
     }
 
+    @ExceptionHandler(OrderNotFoundException.class)
+    public ResponseEntity<ErrorResponse> handleOrderNotFound(
+            OrderNotFoundException e,
+            HttpServletRequest request
+    ) {
+        return build(HttpStatus.NOT_FOUND, e.getMessage(), request);
+    }
+
     @ExceptionHandler(InsufficientQuotaException.class)
     public ResponseEntity<ErrorResponse> handleInsufficientQuota(
             InsufficientQuotaException e,
