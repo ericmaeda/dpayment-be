@@ -64,7 +64,7 @@ public class TicketRepositoryImpl implements TicketRepository {
     }
 
     @Override
-    public void addTicket(Ticket ticket) {
+    public Ticket addTicket(Ticket ticket) {
         String sql =
                 """
                     INSERT INTO dpayment.tickets
@@ -72,10 +72,12 @@ public class TicketRepositoryImpl implements TicketRepository {
                     VALUES
                         (COALESCE(?::uuid, gen_random_uuid()), ?, ?, ?, COALESCE(?, 'ISSUED'),
                          COALESCE(?::timestamptz, CURRENT_TIMESTAMP), ?)
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                ticketMapper,
                 ticket.getId(),
                 ticket.getOrderId(),
                 ticket.getTicketNumber(),

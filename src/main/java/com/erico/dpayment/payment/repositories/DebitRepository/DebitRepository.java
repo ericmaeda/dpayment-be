@@ -13,7 +13,7 @@ public interface DebitRepository {
 
     Debit findByPaymentId(UUID paymentId);
 
-    void createDebit(Debit debit);
+    Debit createDebit(Debit debit);
 
     void updateDebit(Debit debit);
 

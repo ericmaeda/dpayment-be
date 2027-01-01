@@ -54,7 +54,7 @@ public class DebitRepositoryImpl implements DebitRepository {
     }
 
     @Override
-    public void createDebit(Debit debit) {
+    public Debit createDebit(Debit debit) {
         String sql =
                 """
                     INSERT INTO dpayment.debits
@@ -63,12 +63,12 @@ public class DebitRepositoryImpl implements DebitRepository {
                         COALESCE(?::uuid, gen_random_uuid()), pa.id, pa.order_id, ?, ?, ?
                     FROM dpayment.payment_attempts pa
                     WHERE pa.id = ?
-                    RETURNING id
+                    RETURNING *
                 """;
 
-        jdbcTemplate.queryForObject(
+        return jdbcTemplate.queryForObject(
                 sql,
-                UUID.class,
+                debitMapper,
                 debit.getId(),
                 debit.getAmount(),
                 debit.getBalanceBefore(),

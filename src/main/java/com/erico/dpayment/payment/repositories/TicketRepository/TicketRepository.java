@@ -16,7 +16,7 @@ public interface TicketRepository {
 
     int countByOrderId(UUID orderId);
 
-    void addTicket(Ticket ticket);
+    Ticket addTicket(Ticket ticket);
 
     /**
      * Menyisipkan tiket bila pasangan (order_id, ticket_number) belum ada.

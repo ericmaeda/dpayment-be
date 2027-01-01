@@ -20,7 +20,7 @@ public interface PaymentAttemptRepository {
 
     Optional<PaymentAttempt> findSuccessfulByOrderId(UUID orderId);
 
-    void createPaymentAttempt(PaymentAttempt paymentAttempt);
+    PaymentAttempt createPaymentAttempt(PaymentAttempt paymentAttempt);
 
     void updatePaymentAttempt(PaymentAttempt paymentAttempt);
 

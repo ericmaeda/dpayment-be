@@ -13,7 +13,7 @@ public interface ConcertRepository {
 
     Concert findByIdForUpdate(UUID id);
 
-    void addConcert(Concert concert);
+    Concert addConcert(Concert concert);
 
     void updateConcert(Concert concert);
 

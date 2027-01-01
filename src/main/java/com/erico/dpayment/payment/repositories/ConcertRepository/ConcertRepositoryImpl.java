@@ -54,7 +54,7 @@ public class ConcertRepositoryImpl implements ConcertRepository {
     }
 
     @Override
-    public void addConcert(Concert concert) {
+    public Concert addConcert(Concert concert) {
         String sql =
                 """
                     INSERT INTO dpayment.concerts
@@ -62,14 +62,16 @@ public class ConcertRepositoryImpl implements ConcertRepository {
                          ticket_price, total_quota, available_quota, status)
                     VALUES
                         (COALESCE(?::uuid, gen_random_uuid()), ?, ?, ?, ?, ?, ?, ?, COALESCE(?, 'UPCOMING'))
+                    RETURNING *
                 """;
 
         Integer availableQuota = concert.getAvailableQuota() != null
                 ? concert.getAvailableQuota()
                 : concert.getTotalQuota();
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                concertMapper,
                 concert.getId(),
                 concert.getConcertName(),
                 concert.getConcertDescription(),

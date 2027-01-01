@@ -1,0 +1,13 @@
+package com.erico.dpayment.payment.exceptions;
+
+public class DuplicateTicketException extends RuntimeException {
+
+    public DuplicateTicketException(String message) {
+        super(message);
+    }
+
+    public DuplicateTicketException(String message, Throwable cause) {
+        super(message, cause);
+    }
+
+}

@@ -95,17 +95,19 @@ public class PaymentAttemptRepositoryImpl implements PaymentAttemptRepository {
     }
 
     @Override
-    public void createPaymentAttempt(PaymentAttempt paymentAttempt) {
+    public PaymentAttempt createPaymentAttempt(PaymentAttempt paymentAttempt) {
         String sql =
                 """
                     INSERT INTO dpayment.payment_attempts
                         (id, wallet_id, order_id, amount, idempotency_key, status, failure_reason)
                     VALUES
                         (COALESCE(?::uuid, gen_random_uuid()), ?, ?, ?, ?, COALESCE(?, 'PENDING'), ?)
+                    RETURNING *
                 """;
 
-        jdbcTemplate.update(
+        return jdbcTemplate.queryForObject(
                 sql,
+                paymentAttemptMapper,
                 paymentAttempt.getId(),
                 paymentAttempt.getWalletId(),
                 paymentAttempt.getOrders(),
